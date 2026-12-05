@@ -20,15 +20,16 @@ std::vector<Candle> read_candles_from_csv(const std::string& filename){
 
     while(std::getline(fin, line)){
         std::stringstream row(line);
-        std::string close, high, low, open, volume;
+        std::string timestamp, close, high, low, open, volume;
 
+        std::getline(row, timestamp, ',');
         std::getline(row, close, ',');
         std::getline(row, high, ',');
         std::getline(row, low, ',');
         std::getline(row, open, ',');
         std::getline(row, volume, ',');
 
-        candles.push_back({std::stod(open), std::stod(high),
+        candles.push_back({std::stoll(timestamp), std::stod(open), std::stod(high),
             std::stod(low), std::stod(close), stoi(volume)});
     }
 
@@ -50,7 +51,5 @@ int main(){
     BacktestResult result = backtest.runBacktestTraining
         ("mac", params, 400, 890, 400);
 
-    double bars_per_year = 252 * 7;
-    double annual_sharpe = result.sharpe * std::sqrt(bars_per_year);
-    std::cout << "annual sharpe: " << annual_sharpe << std::endl;
+    std::cout << "annual sharpe: " << result.sharpe; 
 }
