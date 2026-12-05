@@ -27,9 +27,9 @@ struct BacktestResult{
     double win_rate;
     //account snapshot??
 
-    BacktestResult(const std::string& id, 
+    BacktestResult(const std::string& strategy_id, 
       const ParameterSet& param, std::pair<int, int> period, double start_equity) : 
-        params(param), period(period), initial_equity(start_equity) {}
+        strategy_id(strategy_id), params(param), period(period), initial_equity(start_equity) {}
   };
 
 class Backtest {

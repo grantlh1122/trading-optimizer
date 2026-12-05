@@ -51,7 +51,5 @@ int main(){
     BacktestResult result = backtest.runBacktestTraining
         ("mac", params, 400, 890, 400);
 
-    double bars_per_year = 252 * 7;
-    double annual_sharpe = result.sharpe * std::sqrt(bars_per_year);
-    std::cout << "annual sharpe: " << annual_sharpe << std::endl;
+    std::cout << "annual sharpe: " << result.sharpe; 
 }

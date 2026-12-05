@@ -9,6 +9,7 @@
 
 namespace py = pybind11;
 
+//TODO: add backtester bindings
 PYBIND11_MODULE(market_module, m){
    py::class_<Backtest>(m, "Backtest")
       .def(py::init<>())

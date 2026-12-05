@@ -112,7 +112,27 @@ void Backtest::loadWarmupCandles(const int warmup_period,
 double Backtest::calculate_sell_slippage(double price){
   return price - price * SLIPPAGE_RATE;
 }
-
+//requires n >= 3 and daily returns
 double Backtest::calculate_sharpe(const std::vector<double>& equity_history){
+   assert(equity_history.size() >= 3);
+   const double TRADING_DAYS_YEARLY = 252;
+   const double daily_riskfree = RISK_FREE_RATE / TRADING_DAYS_YEARLY;
 
+   double sum = 0;
+   std::vector<double> excess(equity_history.size() - 1);
+   for(int i = 0; i < equity_history.size() - 1; ++i){
+     double x = (equity_history[i+1] / equity_history[i]) - 1 - daily_riskfree; 
+     excess[i] = x; 
+     sum += x;
+   }
+   const double mean = sum / excess.size();
+   double sq_diff = 0;
+   for(double x : excess){
+      sq_diff += (x - mean) * (x - mean);
+   }
+   const double stdev = std::sqrt(sq_diff / (excess.size() - 1));
+   if(stdev == 0){
+      return 0;
+   }
+   return (mean / stdev) * std::sqrt(TRADING_DAYS_YEARLY);
 }
