@@ -2,54 +2,43 @@
 #include <vector>
 #include <fstream>
 #include <sstream>
+#include <gtest/gtest.h>
 
 //perhaps this could be a backtest function, but for now we can load
 //candles here. For further tests I will need to construct candles to test edge
 //cases and slippage.
 
-std::vector<Candle> read_candles_from_csv(const std::string& filename){
-    std::ifstream fin(filename);
-    if(!fin){
-        std::cout << "couldn't open file" << std::endl;
-        assert(false); //for now
-    }
+Candle bar(double o, double h, double l, double c) 
+    { return {0, o, h, l, c, 1000}; }
 
-    std::string line; 
-    std::getline(fin, line);
-    std::vector<Candle> candles;
-
-    while(std::getline(fin, line)){
-        std::stringstream row(line);
-        std::string timestamp, close, high, low, open, volume;
-
-        std::getline(row, timestamp, ',');
-        std::getline(row, close, ',');
-        std::getline(row, high, ',');
-        std::getline(row, low, ',');
-        std::getline(row, open, ',');
-        std::getline(row, volume, ',');
-
-        candles.push_back({std::stoll(timestamp), std::stod(open), std::stod(high),
-            std::stod(low), std::stod(close), stoi(volume)});
-    }
-
-    return candles;
+TEST(SharpeTest, FlatEquityReturnsZero){
+    Backtest bt;
+    std::vector<double> equity = {100, 100, 100};
+    double sharpe = bt.calculate_sharpe(equity);
+    EXPECT_DOUBLE_EQ(sharpe, 0.0);
 }
 
-int main(){
-    std::vector<Candle> candles = 
-        read_candles_from_csv("SPY_1h_6mo.csv");
-    Backtest backtest;
-    backtest.loadCandles(candles);
-    ParameterSet params = {
-        {"fast_period", 50}, 
-        {"slow_period", 200}, 
-        {"risk_frac", 0.02},
-        {"stop_loss_frac", 0.02},
-        {"take_profit_frac", 0.04} 
-    };
-    BacktestResult result = backtest.runBacktestTraining
-        ("mac", params, 400, 890, 400);
-
-    std::cout << "annual sharpe: " << result.sharpe; 
+TEST(Sharpe_Test, KnownValue){
+    Backtest bt;
+    std::vector<double> equity = {100, 110, 99, 108.9};
+    double sharpe = bt.calculate_sharpe(equity);
+    EXPECT_DOUBLE_EQ(sharpe, 4.5560);
 }
+
+TEST(Sharpe_Test, PerfectSteadyReturnsZero){
+    Backtest bt; 
+    std::vector<double> equity = {100, 110, 121, 133.1};
+    double sharpe = bt.calculate_sharpe(equity);
+    EXPECT_DOUBLE_EQ(sharpe, 0.0);
+}
+
+//test buy order capped by buying power, not capped, able to buy 0
+//test no exit, stop hit, target hit, both hit
+
+//test the strategy gives correct buy and sell and hold, and rolling average correct, and equal averages 
+
+//briefly test the strategy factory does the correct thingys
+
+//test account functions work
+
+//run actual backtests on like 20 candles with small MA windows

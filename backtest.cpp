@@ -1,4 +1,5 @@
 #include "backtest.hpp"
+
 //loop over all candles, add one by one to strategy
 //when strategy executes based on close price, place order on next open
 //sell logic is tougher: based on high, low. Take profit at the takeprofit IF
@@ -131,7 +132,7 @@ double Backtest::calculate_sharpe(const std::vector<double>& equity_history){
       sq_diff += (x - mean) * (x - mean);
    }
    const double stdev = std::sqrt(sq_diff / (excess.size() - 1));
-   if(stdev == 0){
+   if(stdev < std::pow(10, -12)){
       return 0;
    }
    return (mean / stdev) * std::sqrt(TRADING_DAYS_YEARLY);
