@@ -1,6 +1,7 @@
-//???? Allows Python to call constructor and functions
+//Allows Python to call constructor and functions
 #include <pybind11/pybind11.h>
 #include <pybind11/numpy.h>
+#include <pybind11/stl.h>
 
 #include <vector>
 
@@ -9,8 +10,16 @@
 
 namespace py = pybind11;
 
-//TODO: add backtester bindings
 PYBIND11_MODULE(market_module, m){
+   py::class_<BacktestResult>(m, "BacktestResult")
+      .def_readonly("strategy_id", &BacktestResult::strategy_id)
+      .def_readonly("params", &BacktestResult::params)
+      .def_readonly("period", &BacktestResult::period)
+      .def_readonly("initial_equity", &BacktestResult::initial_equity)
+      .def_readonly("final_equity", &BacktestResult::final_equity)
+      .def_readonly("sharpe", &BacktestResult::sharpe)
+      .def_readonly("trade_count", &BacktestResult::trade_count)
+      .def_readonly("win_rate", &BacktestResult::win_rate);
    py::class_<Backtest>(m, "Backtest")
       .def(py::init<>())
       .def("loadCandles", [](Backtest& self, 
@@ -21,7 +30,7 @@ PYBIND11_MODULE(market_module, m){
          py::array_t<double> close_arr,
          py::array_t<int> volume_arr) {
             std::vector<Candle> temp_candles;
-            //???? Gets buffer for pointers
+            //Gets buffer for pointers
             auto buffer_timestamp = timestamp_arr.request();
             auto buffer_open = open_arr.request();
             auto buffer_high = high_arr.request();
@@ -29,7 +38,7 @@ PYBIND11_MODULE(market_module, m){
             auto buffer_close = close_arr.request();
             auto buffer_volume = volume_arr.request();
 
-            //???? Sets pointers to the buffers
+            //Sets pointers to the buffers
             std::int64_t* ptr_timestamp = static_cast<std::int64_t*>(buffer_timestamp.ptr);
             double* ptr_open = static_cast<double*>(buffer_open.ptr);
             double* ptr_high = static_cast<double*>(buffer_high.ptr);
@@ -51,10 +60,11 @@ PYBIND11_MODULE(market_module, m){
             }
             self.loadCandles(temp_candles);
          }
-      );
-      
-      //.def("runTrainingBacktest", &Backtest::runTrainingBacktest)
-      //.def("runOptimiedBacktest", &Backtest::runOptimizedBacktest);
+      )
+      .def("runBacktestTraining", &Backtest::runBacktestTraining,
+         py::arg("strategy_id"), py::arg("params"),
+         py::arg("period_start"), py::arg("period_end"),
+         py::arg("warmup_period"));
 }
 
 
