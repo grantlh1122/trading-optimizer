@@ -96,11 +96,16 @@ void Backtest::check_candle_against_orders(Account& account,
       }
    }
 
-   BacktestResult Backtest::runBacktestTraining(const std::string& strategy_id, 
-         const ParameterSet& params, const int period_start, const int period_end, const int warmup_period){
-      Account account;
-      return runBacktest(account, strategy_id, params, period_start, period_end, warmup_period);
-   }
+BacktestResult Backtest::runBacktestTraining(const std::string& strategy_id, 
+   const ParameterSet& params, const int period_start, const int period_end, const int warmup_period){
+   Account account;
+   return runBacktest(account, strategy_id, params, period_start, period_end, warmup_period);
+}
+
+BacktestResult Backtest::runBacktestPersistant(const std::string& strategy_id,
+   const ParameterSet& params, const int period_start, const int period_end, const int warmup_period){
+      return runBacktest(persistantAccount, strategy_id, params, period_start, period_end, warmup_period);
+}
 
 void Backtest::loadWarmupCandles(const int warmup_period, 
    int& candle_index, Strategy& strategy){
