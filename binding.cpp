@@ -20,6 +20,7 @@ PYBIND11_MODULE(market_module, m){
       .def_readonly("sharpe", &BacktestResult::sharpe)
       .def_readonly("trade_count", &BacktestResult::trade_count)
       .def_readonly("win_rate", &BacktestResult::win_rate);
+      
    py::class_<Backtest>(m, "Backtest")
       .def(py::init<>())
       .def("loadCandles", [](Backtest& self, 
@@ -62,6 +63,10 @@ PYBIND11_MODULE(market_module, m){
          }
       )
       .def("runBacktestTraining", &Backtest::runBacktestTraining,
+         py::arg("strategy_id"), py::arg("params"),
+         py::arg("period_start"), py::arg("period_end"),
+         py::arg("warmup_period"))
+      .def("runBacktestPersistant", &Backtest::runBacktestPersistant,
          py::arg("strategy_id"), py::arg("params"),
          py::arg("period_start"), py::arg("period_end"),
          py::arg("warmup_period"));

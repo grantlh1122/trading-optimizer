@@ -1,4 +1,6 @@
 import optuna
+optuna.logging.set_verbosity(optuna.logging.WARNING)
+
 
 def run_optuna_trials(engine, strategy_id, period_start,
                       period_end, warmup, n_trials=1000):
@@ -18,7 +20,6 @@ def run_optuna_trials(engine, strategy_id, period_start,
             "take_profit_frac": take_profit_frac
         }
 
-
         res = engine.runBacktestTraining(strategy_id=strategy_id, params=params,
                                          period_start=period_start, period_end=period_end,
                                          warmup_period=warmup)
@@ -28,6 +29,7 @@ def run_optuna_trials(engine, strategy_id, period_start,
         return res.sharpe
 
     
-    study = optuna.create_study(direction="maximize")
-    study.optimize(objective, n_trials)
+    study = optuna.create_study(direction="maximize", 
+                                sampler=optuna.samplers.TPESampler(seed=61))
+    study.optimize(objective, n_trials, show_progress_bar=True)
     return study.best_params, study.best_value
