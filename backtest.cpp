@@ -10,6 +10,7 @@
 
 Backtest::Backtest(double starting_equity) : starting_equity(starting_equity) {
    persistantAccount = Account(starting_equity);
+   baselineAccount = Account(starting_equity);
 };
 
 void Backtest::loadCandles(const std::vector<Candle>& input) {
@@ -31,6 +32,7 @@ BacktestResult Backtest::runBacktest(Account& account, const std::string& strate
 
    int candle_index = period_start - warmup_period;
    loadWarmupCandles(warmup_period, candle_index, *strategy);
+   
    //trades on [period_start, period_end)
    for(; candle_index < period_end; ++candle_index){
       check_candle_against_orders(account, candles.at(candle_index));
@@ -69,9 +71,7 @@ BacktestResult Backtest::runBacktest(Account& account, const std::string& strate
    //and backtester.
 
    result.sharpe = calculate_sharpe(equity_history);
-   Account baselineAcc(result.initial_equity);
-   baselineAcc.buyOrder(1, candles[period_start].open + candles[period_start].open * SLIPPAGE_RATE);
-   result.baseline_equity = baselineAcc.get_equity(calculate_sell_slippage(candles[period_end].open));
+   result.baseline_equity = baselineAccount.get_equity(calculate_sell_slippage(candles[period_end].open));
 
    return result;
 }
@@ -104,11 +104,14 @@ void Backtest::check_candle_against_orders(Account& account,
 BacktestResult Backtest::runBacktestTraining(const std::string& strategy_id, 
    const ParameterSet& params, const int period_start, const int period_end, const int warmup_period){
    Account account(starting_equity);
+   //returns the baseline equity, which is garbage. ignore it here.
    return runBacktest(account, strategy_id, params, period_start, period_end, warmup_period);
 }
 
 BacktestResult Backtest::runBacktestPersistant(const std::string& strategy_id,
    const ParameterSet& params, const int period_start, const int period_end, const int warmup_period){
+      //buys as much as possible on every window. Will only buy more if price decreases enough
+      baselineAccount.buyOrder(1, candles[period_start].open + candles[period_start].open * SLIPPAGE_RATE);
       return runBacktest(persistantAccount, strategy_id, params, period_start, period_end, warmup_period);
 }
 

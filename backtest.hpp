@@ -36,6 +36,7 @@ struct BacktestResult{
 class Backtest {
  private:
   Account persistantAccount;
+  Account baselineAccount; 
   std::vector<Candle> candles;
   bool candlesLoaded = false;
   static constexpr double SLIPPAGE_RATE = 0.00015;
