@@ -1,5 +1,4 @@
 #include "account.hpp"
-
 /*
 
 backtester will make an account object and a 

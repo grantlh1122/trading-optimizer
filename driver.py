@@ -45,12 +45,20 @@ def main():
             engine, "mac", start, end, WARMUP)
         res = engine.runBacktestPersistant("mac", best_params, next_start, next_end, WARMUP)
         print(f"[{start}, {end}] Best sharpe: {best_sharpe} Best params = {best_params}")
-        print(f"On next window: started at {res.initial_equity} and ended at {res.final_equity}"
-              f"with sharpe {res.sharpe}")
-#should compare against the buy and hold return,
+        print(f"Out of sample: started at {res.initial_equity} and ended at {res.final_equity}"
+              f" with sharpe {res.sharpe}. " 
+              f"If you just bought and held: end with ${res.baseline_equity}")
+
 #reduce overfitting by fixing few params,
 #try decreasing slippage to actual cost
-#try risk free rate as 0 as we don't put cash in bond anyways
+
+#next: actual makefile and write a few of my own tests.
+#more presentable console data, include % return
+#find a way to get closer to 5y data. maybe let choose it? or not
+#add another strat or two. fix a few params to avoid overfitting
+#add a quick dashboard using sql to display the stuff
+#threading optuna
+#dockerize, readme
 
 if __name__ == "__main__":
     main()

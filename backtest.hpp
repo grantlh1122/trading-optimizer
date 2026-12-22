@@ -26,6 +26,7 @@ struct BacktestResult{
     int trade_count;
     double win_rate;
     //account snapshot??
+    double baseline_equity;
 
     BacktestResult(const std::string& strategy_id, 
       const ParameterSet& param, std::pair<int, int> period, double start_equity) : 
@@ -38,7 +39,8 @@ class Backtest {
   std::vector<Candle> candles;
   bool candlesLoaded = false;
   static constexpr double SLIPPAGE_RATE = 0.001;
-  static constexpr double RISK_FREE_RATE = 0.0487;
+  //used to be 0.0487 but unfairly punished free cash
+  static constexpr double RISK_FREE_RATE = 0;
  
  public: 
   Backtest();

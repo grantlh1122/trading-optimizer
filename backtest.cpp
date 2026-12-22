@@ -67,6 +67,9 @@ BacktestResult Backtest::runBacktest(Account& account, const std::string& strate
    //and backtester.
 
    result.sharpe = calculate_sharpe(equity_history);
+   Account baselineAcc(result.initial_equity);
+   baselineAcc.buyOrder(1, candles[period_start].open + candles[period_start].open * SLIPPAGE_RATE);
+   result.baseline_equity = baselineAcc.get_equity(calculate_sell_slippage(candles[period_end].open));
 
    return result;
 }
