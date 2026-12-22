@@ -19,10 +19,11 @@ PYBIND11_MODULE(market_module, m){
       .def_readonly("final_equity", &BacktestResult::final_equity)
       .def_readonly("sharpe", &BacktestResult::sharpe)
       .def_readonly("trade_count", &BacktestResult::trade_count)
-      .def_readonly("win_rate", &BacktestResult::win_rate);
+      .def_readonly("win_rate", &BacktestResult::win_rate)
+      .def_readonly("baseline_equity", &BacktestResult::baseline_equity);
       
    py::class_<Backtest>(m, "Backtest")
-      .def(py::init<>())
+      .def(py::init<double>(), py::arg("starting_equity") = 100000)
       .def("loadCandles", [](Backtest& self, 
          py::array_t<std::int64_t> timestamp_arr,
          py::array_t<double> open_arr,

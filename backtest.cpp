@@ -8,7 +8,9 @@
 
 
 
-Backtest::Backtest() = default;
+Backtest::Backtest(double starting_equity) : starting_equity(starting_equity) {
+   persistantAccount = Account(starting_equity);
+};
 
 void Backtest::loadCandles(const std::vector<Candle>& input) {
    if (!candlesLoaded){
@@ -101,7 +103,7 @@ void Backtest::check_candle_against_orders(Account& account,
 
 BacktestResult Backtest::runBacktestTraining(const std::string& strategy_id, 
    const ParameterSet& params, const int period_start, const int period_end, const int warmup_period){
-   Account account;
+   Account account(starting_equity);
    return runBacktest(account, strategy_id, params, period_start, period_end, warmup_period);
 }
 

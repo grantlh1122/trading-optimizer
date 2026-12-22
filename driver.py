@@ -9,7 +9,8 @@ import pandas as pd
 import optimize
 
 def main():
-    engine = market_module.Backtest()
+    initial_equity = 100000
+    engine = market_module.Backtest(initial_equity)
     df = pd.read_csv("SPY_1h_2yr.csv")
     #df = yf.download("SPY", period="3y", interval="1h")
     #df.columns = df.columns.get_level_values(0)
@@ -40,22 +41,27 @@ def main():
         end -= WINDOW
     periods.reverse()
 
-    for (start, end), (next_start, next_end) in zip(periods, periods[1:]):
+    print(f"Account will begin at ${initial_equity}.")
+
+    for i, ((start, end), (next_start, next_end)) in enumerate(zip(periods, periods[1:]), start=1):
+        print(f"\nWindow number {i}, candle {start} to {end}:\n")
         best_params, best_sharpe = optimize.run_optuna_trials(
             engine, "mac", start, end, WARMUP)
-        res = engine.runBacktestPersistant("mac", best_params, next_start, next_end, WARMUP)
-        print(f"[{start}, {end}] Best sharpe: {best_sharpe} Best params = {best_params}")
-        print(f"Out of sample: started at {res.initial_equity} and ended at {res.final_equity}"
-              f" with sharpe {res.sharpe}. " 
-              f"If you just bought and held: end with ${res.baseline_equity}")
 
-#reduce overfitting by fixing few params,
-#try decreasing slippage to actual cost
+        full_params = {**best_params, **optimize.FIXED}
+        res = engine.runBacktestPersistant("mac", full_params, next_start, next_end, WARMUP)
+        
+        print("\nIn-sample: ")
+        print(f"Best sharpe: {best_sharpe:.4f} Best params = {full_params}\n")
+        print(f"Out-of-sample (window {i + 1})")
+        print(f"Strategy: {(res.final_equity / res.initial_equity - 1) * 100:+.2f}% "
+              f" with sharpe {res.sharpe:.4f} for a final equity of ${res.final_equity:.2f}") 
+              #make a backtest hold a true baseline
+        print(f"Buy and hold baseline is at ${res.baseline_equity:.2f}\n")
 
-#next: actual makefile and write a few of my own tests.
-#more presentable console data, include % return
+#next: Write a few more tests.
 #find a way to get closer to 5y data. maybe let choose it? or not
-#add another strat or two. fix a few params to avoid overfitting
+#add another strat or two. 
 #add a quick dashboard using sql to display the stuff
 #threading optuna
 #dockerize, readme

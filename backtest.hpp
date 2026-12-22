@@ -38,12 +38,13 @@ class Backtest {
   Account persistantAccount;
   std::vector<Candle> candles;
   bool candlesLoaded = false;
-  static constexpr double SLIPPAGE_RATE = 0.001;
+  static constexpr double SLIPPAGE_RATE = 0.00015;
   //used to be 0.0487 but unfairly punished free cash
   static constexpr double RISK_FREE_RATE = 0;
- 
+  const double starting_equity;
+
  public: 
-  Backtest();
+  Backtest(double starting_equity = 100000);
 
   void loadCandles(const std::vector<Candle>& input);
   void loadWarmupCandles(const int warmup_period, 
@@ -65,6 +66,5 @@ class Backtest {
 
   //using daily close equity sampling
   double calculate_sharpe(const std::vector<double>& equity_history);
-
 };
 
