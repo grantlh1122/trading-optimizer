@@ -14,7 +14,7 @@ def run_optuna_trials(engine, strategy_id, period_start,
         if strategy_id == "rsi":
             period = p["period"]
             overbought = p["overbought"]
-            oversold = p["oversold_ratio"]
+            oversold = p["oversold"]
             return {"period": period, "overbought": overbought, "oversold": oversold, **FIXED}
 
     def objective(trial):
@@ -23,8 +23,8 @@ def run_optuna_trials(engine, strategy_id, period_start,
             trial.suggest_float("slow_ratio", 1.5, 4.0)
         if strategy_id == "rsi":
             trial.suggest_int("period", 2, warmup - 1, log=True)
-            trial.suggest_float("overbought", 2.0, 47.0)
-            trial.suggest_float("oversold_ratio", 53.0, 98.0, log=True)
+            trial.suggest_float("overbought", 53.0, 98.0)
+            trial.suggest_float("oversold", 2.0, 47.0)
 
         params = build_params(trial.params)
 
