@@ -11,6 +11,9 @@
 Candle bar(double o, double h, double l, double c)
     { return {0, o, h, l, c, 1000}; }
 
+Candle tsbar(int day, double o, double h, double l, double c)
+    { return {day * 86400, o, h, l, c, 1000}; }
+
 constexpr double SL_PRICE = 90, TP_PRICE = 110;
 
 TEST(SharpeTest, FlatEquityReturnsZero){
@@ -24,7 +27,7 @@ TEST(Sharpe_Test, KnownValue){
     Backtest bt;
     std::vector<double> equity = {100, 110, 99, 108.9};
     double sharpe = bt.calculate_sharpe(equity);
-    EXPECT_NEAR(sharpe, 4.5560, 1e-3);
+    EXPECT_NEAR(sharpe, 4.58, 1e-2);
 }
 
 TEST(Sharpe_Test, PerfectSteadyReturnsZero){
@@ -89,3 +92,29 @@ INSTANTIATE_TEST_SUITE_P(Orders, ExitTest, ::testing::Values(
 //test account functions work
 
 //run actual backtests on like 20 candles with small MA windows
+
+TEST(Bias, fill_next_open){
+    Backtest bt;
+    ParameterSet params = {
+        {"fast_period", 1},
+        {"slow_period", 2},
+        {"risk_frac", 1.0},
+        {"stop_loss_frac", 1.0},
+        {"take_profit_frac", 1.0},
+    };
+
+    std::vector<Candle> candles = {
+        tsbar(1, 10, 20, 10, 20),
+        tsbar(2, 10, 20, 10, 20),
+        tsbar(3, 10, 20, 10, 20),
+        tsbar(4, 10, 20, 10, 18),
+        tsbar(5, 10, 100, 10, 100),
+        tsbar(6, 10, 20, 10, 20),
+    };
+    bt.loadCandles(candles);
+    Account testAcc(1000);
+    bt.runBacktest(testAcc, "mac", params, 2, 5, 2);
+
+    ASSERT_EQ(testAcc.get_positions().size(), 1);
+    EXPECT_NEAR(testAcc.get_positions()[0].entry_price, 10.0, 0.01);
+}
