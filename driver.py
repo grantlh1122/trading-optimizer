@@ -10,8 +10,13 @@ import optimize
 
 def main():
     initial_equity = 100000
+    #todo: allow user pick strat and stock
+    STRATEGY = "rsi"
     engine = market_module.Backtest(initial_equity)
     df = pd.read_csv("SPY_1h_2yr.csv")
+
+
+    #todo: download data each time
     #df = yf.download("SPY", period="3y", interval="1h")
     #df.columns = df.columns.get_level_values(0)
     #df = df.dropna()
@@ -32,7 +37,9 @@ def main():
 
     #get num candles 300 warmups
     WARMUP = 300
-    WINDOW = 1300
+    WINDOW = 500
+
+#then get sql nicely into file, plan out UI.
 
     periods = []
     end = len(df) - 1
@@ -46,13 +53,12 @@ def main():
     for i, ((start, end), (next_start, next_end)) in enumerate(zip(periods, periods[1:]), start=1):
         print(f"\nWindow number {i}, candle {start} to {end}:\n")
         best_params, best_sharpe = optimize.run_optuna_trials(
-            engine, "mac", start, end, WARMUP)
+            engine, STRATEGY, start, end, WARMUP)
 
-        full_params = {**best_params, **optimize.FIXED}
-        res = engine.runBacktestPersistant("mac", full_params, next_start, next_end, WARMUP)
+        res = engine.runBacktestPersistant(STRATEGY, best_params, next_start, next_end, WARMUP)
         
         print("\nIn-sample: ")
-        print(f"Best sharpe: {best_sharpe:.4f} Best params = {full_params}\n")
+        print(f"Best sharpe: {best_sharpe:.4f} Best params = {best_params}\n")
         print(f"Out-of-sample (window {i + 1})")
         print(f"Strategy: {(res.final_equity / res.initial_equity - 1) * 100:+.2f}% "
               f" with sharpe {res.sharpe:.4f} for a final equity of ${res.final_equity:.2f}") 
