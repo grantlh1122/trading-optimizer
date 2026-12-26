@@ -32,6 +32,13 @@ def run_optuna_trials(engine, strategy_id, period_start,
                                          period_start=period_start, period_end=period_end,
                                          warmup_period=warmup)
 
+        trial.set_user_attr("initial_equity", res.initial_equity)
+        trial.set_user_attr("final_equity", res.final_equity)
+        trial.set_user_attr("strategy_id", res.strategy_id)
+        trial.set_user_attr("trade_count", res.trade_count)
+        trial.set_user_attr("win_rate", res.win_rate)
+        trial.set_user_attr("params", res.params)
+
         if res.trade_count < 7:
             raise optuna.TrialPruned()
         return res.sharpe
@@ -39,4 +46,14 @@ def run_optuna_trials(engine, strategy_id, period_start,
     study = optuna.create_study(direction="maximize", 
                                 sampler=optuna.samplers.TPESampler(seed=61))
     study.optimize(objective, n_trials, show_progress_bar=True)
-    return build_params(study.best_params), study.best_value
+
+    trials = [
+        {
+            "run_num": t.number + 1,
+            "params": build_params(t.params),
+            "sharpe": t.value,
+            **t.user_attrs,
+        }
+        for t in study.trials
+    ]
+    return build_params(study.best_params), study.best_value, trials
