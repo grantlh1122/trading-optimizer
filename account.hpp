@@ -39,7 +39,6 @@ class Account {
     int get_trade_count();
     double get_equity(double price);
     int get_win_count();
-    int get_num_winning_positions(double price);
 
     void reset_counters();
 

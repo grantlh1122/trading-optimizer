@@ -58,8 +58,7 @@ BacktestResult Backtest::runBacktest(Account& account, const std::string& strate
    }
    result.final_equity = account.get_equity(calculate_sell_slippage(candles[period_end].open));
    result.trade_count = account.get_trade_count();
-   result.win_rate = (account.get_trade_count() == 0) ? 0 : 1.0 * (account.get_win_count() + 
-      account.get_num_winning_positions(calculate_sell_slippage(candles[period_end].open)))
+   result.win_rate = (account.get_trade_count() == 0) ? 0 : 1.0 * account.get_win_count()  
       / account.get_trade_count();
 
    //calculate sharpe ratio. for now, its based on a 6 month window of hour candles
