@@ -9,19 +9,20 @@ import yfinance as yf
 import market_module
 import pandas as pd
 import optimize
+import argparse
 
 
 
-def main():
-    conn = sqlite3.connect("data.db")
+def main(strategy, candle_path, db_path):
+    conn = sqlite3.connect(db_path)
     conn.executescript(Path("schema.sql").read_text())
     run_id = conn.execute("SELECT COALESCE(MAX(run_id), 0) + 1 FROM runs").fetchone()[0]
 
     initial_equity = 100000
     #todo: allow user pick strat and stock
-    STRATEGY = "rsi"
+    STRATEGY = strategy
     engine = market_module.Backtest(initial_equity)
-    df = pd.read_csv("SPY_1h_2yr.csv")
+    df = pd.read_csv(candle_path)
 
     #todo: download data each time
     #df = yf.download("SPY", period="3y", interval="1h")
@@ -99,4 +100,12 @@ def main():
 #dockerize, readme
 
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser(description="Strategy optimizer")
+    parser.add_argument("strategy", choices=["mac", "rsi"], help="Strategy to optimize")
+    parser.add_argument("--candles", default="SPY_1h_2yr.csv", help="CSV of candles "
+        "(timestamp, close, high, low, open, volume), aim for at least 1500 hourly candles." \
+        "defaults to SPY_1h_2yr.csv")
+    parser.add_argument("--database", default="data.db", help="SQLite database path," \
+        "defaults to data.db")
+    args = parser.parse_args()
+    main(args.strategy, args.candles, args.database)
