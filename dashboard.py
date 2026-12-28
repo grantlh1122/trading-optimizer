@@ -1,8 +1,10 @@
+import os
 import sqlite3
 import pandas as pd
 import streamlit as st
 
-conn = sqlite3.connect("data.db")
+db_path = os.environ.get("DB_PATH", "data.db")
+conn = sqlite3.connect(db_path)
 df = pd.read_sql_query("SELECT * FROM runs ORDER BY run_id, win, run_num", conn)
 conn.close()
 
