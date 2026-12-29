@@ -2,6 +2,7 @@
 #include <vector>
 #include <iostream>
 #include <cassert>
+#include <limits>
 
 struct Position{
     //for if I want to add short/long
@@ -26,7 +27,8 @@ class Account {
     Account(double buyingPower);
 
     void buyOrder(double risk_frac, double price, 
-        double stop_loss_price = 0, double take_profit_price = 0);
+        double stop_loss_price = 0, 
+        double take_profit_price = std::numeric_limits<double>::infinity());
     //sells all positions of that ticker
     void full_sell_order(double fill_price);
     //sell helper don't use
@@ -37,7 +39,6 @@ class Account {
     int get_trade_count();
     double get_equity(double price);
     int get_win_count();
-    int get_num_winning_positions(double price);
 
     void reset_counters();
 

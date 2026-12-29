@@ -25,6 +25,15 @@ struct MovingAverageCrossoverParams{
     const double take_profit_frac;
 };
 
+struct RSIReversionParams{
+    const int period;
+    const double overbought;
+    const double oversold;
+    const double risk_frac;
+    const double stop_loss_frac;
+    const double take_profit_frac;
+};
+
 struct OrderRequest{
     const OrderType type;
     const double risk_frac = -1;
@@ -54,7 +63,6 @@ class MovingAverageCrossoverStrategy : public Strategy {
     OrderRequest generateSignal(const Candle& nextCandle) override;
     void loadCandle(const Candle& nextCandle) override;
 
-
  private: 
     const int fast_periods;
     const int slow_periods;
@@ -68,8 +76,30 @@ class MovingAverageCrossoverStrategy : public Strategy {
     double fast_MA = 0;
     double slow_MA = 0;
     std::deque<double> fast_closes;
-    std::deque<double> slow_closes;
+    std::deque<double> slow_closes; 
+};
+
+class RSIReversionStrategy : public Strategy {
+ public:
+    RSIReversionStrategy(int period, double overbought, double oversold,
+        double risk_frac, double stop_loss_frac, double take_profit_frac);
     
+    OrderRequest generateSignal(const Candle& nextCandle) override;
+    void loadCandle(const Candle& nextCandle) override;
+
+ private:
+    const int period;
+    const double overbought;
+    const double oversold;
+    const double risk_frac;
+    const double stop_loss_frac;
+    const double take_profit_frac;
+
+    int candles_loaded = 0;
+    double prev_close = 0;
+    double avg_gain = 0;
+    double avg_loss = 0;
+    double RSI = 50.0;
 };
 
 //Todo: error check params

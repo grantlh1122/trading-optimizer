@@ -1,38 +1,5 @@
 #include "account.hpp"
 
-/*
-
-backtester will make an account object and a 
-strategy object ptr and store it as a member var
-
-this will store the current cash balance and
-qty of the stock (1 for now) passing in price
-can calculate total balance.
-
-order logic is placed here, no stop loss yet
-
-so whats in backtester? the loop:
-initialize the account and strategy. load
-all the candles. pass in a candle to the strategy, 
-get signal, if buy, place order thru user,
-if sell, place order thru user, else hold
-based on OHLC.
-There will be many backtester objects. 5 years:
-training for 6 month sprints for whole time,
-so 10 different periods of backtests with 
-thousands of individual backtests. somehow
-avoid copying the data, pass by ref. once a back
-test is done while training, delete it, therell 
-only need to be one at a time.
-then the simulated "live" bot. runs tests on every
-6mth period except the first. this one needs
-to have the same user/strat passed on, parameters
-will change but thats it. maybe overload ctor 
-can do this. anyways the live bot, in 5 years will
-run only 9 individual times, all with the same 
-account.
-*/
-
 //ctors: initial and passing prev orders
 Account::Account() = default;
 Account::Account(double buyingPower) : buyingPower(buyingPower) {};
@@ -57,7 +24,6 @@ void Account::buyOrder(double risk_frac, double price, double stop_loss_price, d
             price, stop_loss_price, take_profit_price});
         buyingPower -= qty_to_buy * price;
         ++next_position_id;
-        ++trade_count;
     }
 }
 
@@ -71,6 +37,7 @@ void Account::full_sell_order(double fill_price){
 void Account::sell_order(int index, double price){
     if(price > positions[index].entry_price) ++win_count;
     buyingPower += price * positions[index].quantity;
+    ++trade_count;
     positions.erase(positions.begin() + index);
 }
 
@@ -84,14 +51,6 @@ double Account::get_equity(double price){
 
 int Account::get_win_count(){
     return win_count;
-}
-
-int Account::get_num_winning_positions(double price){
-    int num_winning = 0;
-    for(int i = 0; i < positions.size(); ++i){
-        if(price > positions[i].entry_price) ++num_winning;
-    }
-    return num_winning;
 }
 
 int Account::get_trade_count(){

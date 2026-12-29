@@ -6,12 +6,6 @@
 #include <vector>
 #include "strategy.hpp"
 
-//loop over all candles, add one by one to strategy
-//when strategy executes based on close price, place order on next open
-//sell logic is tougher: based on high, low. Take profit at the takeprofit IF
-//candle high is greater than takeprofit and same for stoploss. However,
-//the market can jump over (ie close above stoploss and open below) in this case, fill at open.
-
 struct BacktestResult{
     std::string strategy_id;
     ParameterSet params;
@@ -26,6 +20,7 @@ struct BacktestResult{
     int trade_count;
     double win_rate;
     //account snapshot??
+    double baseline_equity;
 
     BacktestResult(const std::string& strategy_id, 
       const ParameterSet& param, std::pair<int, int> period, double start_equity) : 
@@ -35,13 +30,16 @@ struct BacktestResult{
 class Backtest {
  private:
   Account persistantAccount;
+  Account baselineAccount; 
   std::vector<Candle> candles;
   bool candlesLoaded = false;
-  static constexpr double SLIPPAGE_RATE = 0.001;
-  static constexpr double RISK_FREE_RATE = 0.0487;
- 
+  static constexpr double SLIPPAGE_RATE = 0.00015;
+  //used to be 0.0487 but unfairly punished free cash
+  static constexpr double RISK_FREE_RATE = 0;
+  const double starting_equity;
+
  public: 
-  Backtest();
+  Backtest(double starting_equity = 100000);
 
   void loadCandles(const std::vector<Candle>& input);
   void loadWarmupCandles(const int warmup_period, 
@@ -63,6 +61,5 @@ class Backtest {
 
   //using daily close equity sampling
   double calculate_sharpe(const std::vector<double>& equity_history);
-
 };
 
