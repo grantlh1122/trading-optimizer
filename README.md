@@ -7,7 +7,8 @@ for a given trading strategy. Then tests it over the next window to test for ove
 Currently supports a moving average crossover strategy (mac) and a relative strength index reversal strategy (rsi)
 
 Uses Streamlit to display a dashboard showing individual trials and comparisons:
-[dashboard ss]
+<img width="1042" height="772" alt="image" src="https://github.com/user-attachments/assets/3fa2f7bd-098a-4461-8b85-3061b0982427" />
+<img width="997" height="973" alt="image" src="https://github.com/user-attachments/assets/5e7dfaf0-4d28-4b65-81e7-7ec247cf25bc" />
 
 ## Running it via Docker: 
 
@@ -52,11 +53,19 @@ Run the backtester tests (requires GoogleTest installed): `make test`
 
 ## Results: 
 
-Using python driver.py mac:
-5xss
+Using python driver.py rsi:
+<img width="1321" height="157" alt="image" src="https://github.com/user-attachments/assets/c7bcc2e6-ebbd-40ed-a796-123d9ba47809" />
+<img width="1327" height="155" alt="image" src="https://github.com/user-attachments/assets/72a5fbf2-402a-4ada-970a-490039e2b075" />
+<img width="1323" height="152" alt="image" src="https://github.com/user-attachments/assets/7734f229-6b96-4520-b593-dfbe307d37d8" />
+<img width="1327" height="167" alt="image" src="https://github.com/user-attachments/assets/f0f0b793-cf2a-4778-bb16-941d93185744" />
+<img width="1320" height="157" alt="image" src="https://github.com/user-attachments/assets/33ff8cce-86a8-4cc1-bf09-4e97f4310537" />
 
-Using python driver.py rsi
-5xss
+Using python driver.py mac:
+<img width="1283" height="147" alt="image" src="https://github.com/user-attachments/assets/dfa48ac0-64a4-4cc5-afdd-d824ab707e66" />
+<img width="1272" height="150" alt="image" src="https://github.com/user-attachments/assets/80c096af-1151-4100-bcf1-579d03abd412" />
+<img width="1278" height="147" alt="image" src="https://github.com/user-attachments/assets/bcd0d4bb-c3a5-4928-bdf6-2f5e3f855007" />
+<img width="1278" height="147" alt="image" src="https://github.com/user-attachments/assets/bbf37e76-8642-4484-9f7c-db99db439ed7" />
+<img width="1272" height="143" alt="image" src="https://github.com/user-attachments/assets/76b226e6-0d58-49ea-9c85-0a061c0b11fc" />
 
 Clearly, despite reducing the number of parameters, there is a great deal of overfitting in the trials.
 Also, due to the strong growth of the market in the 2 years prior to November 2026, many windows end up substantially worse off than 
